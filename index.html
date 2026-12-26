@@ -62,15 +62,34 @@ small{opacity:.6;line-height:1.4}
 #rec{flex:1;background:var(--rose);color:var(--ink);font-weight:800}
 .opt{font-size:13px;display:flex;gap:8px;align-items:center}
 #note{font-size:13px;color:var(--gold);text-align:center}
+.row.three .ib{flex:1}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:460px;margin:auto;max-height:80%;overflow:auto;background:#1f1736;border-radius:24px 24px 0 0;padding:18px;display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
+#sheet select{width:100%;height:44px;border:0;border-radius:12px;background:#ffffff1a;padding:0 10px}
+#sheet option{color:#17102b}
+#jump{display:flex;flex-wrap:wrap;gap:8px}
+#jump button{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff1a}
 #result{position:fixed;inset:0;background:var(--ink);padding:16px;display:flex;flex-direction:column;gap:12px;max-width:460px;margin:auto}
 #vid{flex:1;min-height:0;width:100%}
 </style>
 <section id="story" class="hide" aria-label="Rekap">
 <div id="stage"><canvas id="cv" width="720" height="1280" role="img"></canvas></div>
-<label class="opt"><input type="checkbox" id="hideq">Sembunyikan kata pencarian</label>
 <div id="note" role="status"></div>
 <div class="row"><button class="ib" id="close" aria-label="Tutup"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="ib" id="prev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" id="play" aria-label="Jeda atau putar"></button><button class="ib" id="next" aria-label="Berikutnya"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><select id="year" aria-label="Tahun"></select></div>
-<div class="row"><button class="ib" id="shuffle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c6 0 6 10 12 10h3M3 17h3c6 0 6-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Acak</button><button class="ib" id="rec"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg><span id="recText">Rekam jadi video</span></button></div>
+<div class="row three"><button class="ib" id="shuffle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c6 0 6 10 12 10h3M3 17h3c6 0 6-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Acak</button><button class="ib" id="opts"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Atur</button><button class="ib" id="shot"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg>Foto</button></div>
+<div class="row"><button class="ib" id="rec"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg><span id="recText">Rekam jadi video</span></button></div>
+<div id="sheet" class="hide" role="dialog" aria-label="Pengaturan">
+<div class="grid">
+<label>Warna<select id="theme"><option>Permen</option><option>Laut</option><option>Neon</option><option>Senja</option></select></label>
+<label>Kecepatan<select id="speed"><option value="0.75">Pelan</option><option value="1" selected>Normal</option><option value="1.5">Cepat</option></select></label>
+<label>Musik<select id="song"><option value="0">Ceria</option><option value="1">Santai</option><option value="2">Retro</option><option value="-1">Tanpa musik</option></select></label>
+<label>Tipe penonton<select id="type"><option value="">Otomatis</option></select></label>
+</div>
+<label class="opt"><input type="checkbox" id="hideq">Sembunyikan kata pencarian</label>
+<div id="jump"></div>
+<button class="ib" id="done">Selesai</button>
+</div>
 </section>
 <section id="result" class="hide" aria-label="Hasil rekaman">
 <video id="vid" controls playsinline></video>
@@ -143,16 +162,16 @@ $('file').onchange=async e=>{
 };
 
 function demoData(){
-  const out=empty(),y=new Date().getFullYear();let seed=7;
+  const out=empty(),y=new Date().getFullYear();let seed=1+Math.floor(Math.random()*1e6);
   const r=n=>(seed=(seed*48271)%2147483647)%n;
-  const hours=[7,12,13,19,20,21,21,22,22,23,0];
-  for(let s=0;s<700;s++){
-    let t=new Date(y,r(12),1+r(28),hours[r(hours.length)],r(60)).getTime();
+  const style=[[0,1,2,23],[4,5,6,7],[11,12,13,14],[16,17,18,20],[7,12,19,21,22]][r(5)],boost=r(10);
+  for(let s=0;s<600;s++){
+    let t=new Date(y,r(12),1+r(28),r(3)?r(24):style[r(style.length)],r(60)).getTime();
     for(let i=5+r(40);i>0;i--){
       t+=(8+r(50))*1000;const d=new Date(t);if(d>Date.now())break;out.watch.push({d});
-      if(!r(14))out.like.push({d});if(!r(70))out.fav.push({d});
-      if(!r(90))out.share.push({d});if(!r(110))out.comment.push({d});
-      if(!r(60))out.search.push({d,term:['resep mie','tutorial kotlin','kucing lucu','lagu viral','outfit','tips edit video'][r(r(6)+1)]});
+      if(!r(boost===0?5:30))out.like.push({d});if(!r(boost===1?20:90))out.fav.push({d});
+      if(!r(boost===2?25:120))out.share.push({d});if(!r(boost===3?30:140))out.comment.push({d});
+      if(!r(boost===4?20:80))out.search.push({d,term:['resep mie','tutorial kotlin','kucing lucu','lagu viral','outfit','tips edit video'][r(r(6)+1)]});
     }
   }
   return out;
@@ -165,8 +184,36 @@ const MONTHS='Januari Februari Maret April Mei Juni Juli Agustus September Oktob
 const C={ink:'#17102b',paper:'#fff7ec',gold:'#ffc53d',rose:'#ff5d8f',mint:'#5ee6b5',violet:'#7b61ff'};
 const HANDLE='@liffyn0';
 const ICONS={watch:'M8 5l11 7-11 7z',like:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.800 4.500 4.500 0 0 1 8 2.800c0 6-8 11-8 11z',fav:'M6 4h12v17l-6-4-6 4z',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5.200 12.200L21 21',share:'M14 5l7 7-7 7v-4c-6 0-9 2-11 5 0-7 4-11 11-11z',comment:'M4 5h16v11H10l-6 4z'};
+Object.assign(ICONS,{moon:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',star:'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2-5.6 3.2 1.3-6.2L3 9.5l6.300-.7z',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',crown:'M3 7l5 4 4-7 4 7 5-4-2 12H5z'});
 const LABEL={watch:'Nonton video',like:'Menyukai video',fav:'Menyimpan video',search:'Mencari',share:'Membagikan',comment:'Berkomentar'};
-const COLOR={watch:C.violet,like:C.rose,fav:C.gold,search:C.mint,share:C.gold,comment:C.rose};
+const tint=k=>({watch:C.violet,like:C.rose,fav:C.gold,search:C.mint,share:C.gold,comment:C.rose})[k];
+const THEMES={Permen:['#17102b','#fff7ec','#ffc53d','#ff5d8f','#5ee6b5','#7b61ff','#2a1f4a'],
+ Laut:['#06222e','#eefcff','#ffd166','#ff7b6b','#4fe3d6','#2f7df6','#0f3a4a'],
+ Neon:['#0e0620','#f6f0ff','#e8ff4a','#ff3fd0','#3df5ff','#8a2be2','#27104d'],
+ Senja:['#2b0f1f','#fff1e6','#ffb02e','#ff6b4a','#f7a1c4','#a13d8f','#4a1c36']};
+function setTheme(n){const t=THEMES[n];['ink','paper','gold','rose','mint','violet','deco'].forEach((k,i)=>C[k]=t[i])}
+// [nama, penjelasan, ikon, skor(m)] ; skor >= 1 berarti cocok, yang tertinggi jadi tipe utama
+const TYPES=[
+['Burung Hantu FYP','Lewat tengah malam kamu masih scroll','moon',m=>m.night/.18],
+['Ayam Subuh','Bangun tidur langsung buka FYP','sun',m=>m.dawn/.15],
+['Pekerja Siang Santuy','Jam makan siang adalah jam tayangmu','sun',m=>m.noon/.3],
+['Pasukan Sore','Paling aktif waktu matahari turun','sun',m=>m.evening/.3],
+['Prajurit Weekend','Sabtu dan Minggu khusus buat scroll','star',m=>m.weekend/.42],
+['Si Murah Like','Jempolmu gampang sekali jatuh hati','like',m=>m.like/.12],
+['Penonton Senyap','Menonton banyak, jarang meninggalkan jejak','watch',m=>m.watch>500&&m.like<.04&&m.comment<.01?1.3:0],
+['Kolektor Video','Semua disimpan untuk ditonton nanti','fav',m=>m.fav/.025],
+['Tukang Forward','Video bagus harus sampai ke teman','share',m=>m.share/.02],
+['Netizen Berkomentar','Kolom komentar adalah rumah keduamu','comment',m=>m.comment/.018],
+['Detektif FYP','Rasa penasaranmu selalu berujung pencarian','search',m=>m.search/.025],
+['Spesialis Satu Topik','Sekali suka, kamu cari terus','search',m=>m.loyal/.45],
+['Maraton Scroller','Sekali buka, susah berhenti','bolt',m=>m.perDay/220],
+['Raja Konsisten','Hampir tidak pernah absen','crown',m=>m.streak/30],
+['Pemburu Rekor','Ada hari di mana kamu benar-benar lepas kendali','bolt',m=>m.record/350],
+['Penjelajah Malam Minggu','Malam akhir pekan punya FYP sendiri','moon',m=>m.satNight/.08],
+['Si Seimbang','Like, simpan, bagikan, semuanya kebagian','star',m=>m.like>.05&&m.fav>.01&&m.share>.01?1.2:0],
+['Penonton Santai','Scroll secukupnya, lalu lanjut hidup','watch',m=>m.perDay<60?1.1:0],
+['Pengunjung Mampir','Datang sebentar, lalu menghilang lagi','star',m=>m.watch<200?1.5:0],
+['Penikmat FYP','Kamu biarkan algoritma yang memilihkan','watch',m=>1]];
 function rank(a){const m=new Map;for(const k of a)m.set(k,(m.get(k)||0)+1);return[...m].sort((a,b)=>b[1]-a[1])}
 
 $('reels').innerHTML=[0,1,2].map(c=>'<svg viewBox="0 0 100 380" preserveAspectRatio="none">'+[0,1,2,3].map(i=>{
@@ -184,7 +231,7 @@ function box(x,y,w,h,r,fill){g.fillStyle=fill;g.beginPath();g.moveTo(x+r,y);g.ar
 let seed=1,sceneNo=0,element=0;
 const rnd=(a,b=0,c=0)=>{const v=Math.sin(seed*12.9898+a*78.233+b*37.719+c*4.581)*43758.5453;return v-Math.floor(v)};
 const back=p=>1+2.7*Math.pow(p-1,3)+1.7*Math.pow(p-1,2);
-const PAL=[C.gold,C.rose,C.mint,C.violet,C.paper];
+
 // Teks masuk dengan gaya acak
 function rise(t,delay,fn){
   const style=Math.floor(rnd(sceneNo,++element)*7),p=Math.min(1,Math.max(0,(t-delay)/.7));if(!p)return;
@@ -206,7 +253,7 @@ function backdrop(kind,t,color){
 }
 // Partikel: 6 jenis, gerak berbeda-beda
 function particles(kind,t,bg){
-  const cols=PAL.filter(c=>c!==bg);
+  const cols=[C.gold,C.rose,C.mint,C.violet,C.paper].filter(c=>c!==bg);
   for(let i=0;i<70;i++){
     const a=rnd(i,1),b=rnd(i,2),c=rnd(i,3),col=cols[i%cols.length],sz=10+c*22;let x=a*720,y,rot=t*(c*6-3);
     if(kind===0){y=(b*1400+t*(160+c*260))%1400-60;x+=Math.sin(t*3+i)*30}            // konfeti jatuh
@@ -257,7 +304,7 @@ function build(y){
     rise(t,.3,()=>fit(y,54,660,260));
     rise(t,.6,()=>fit('versi TikTok-mu.',60,770,64));
     rise(t,1,()=>fit(HANDLE,60,880,56))});
-  let sec=0,persona=null,days=[];
+  let sec=0,persona=null,days=[],matched=[];
   const N=(k,v)=>Number(uji?.[k]??v);
   if(w.length){
     for(let i=1;i<w.length;i++){const gap=(w[i]-w[i-1])/1000;if(gap<=300)sec+=gap}
@@ -267,39 +314,65 @@ function build(y){
     const night=hours.slice(0,5).reduce((a,b)=>a+b,0)/w.length;
     stat(C.violet,C.paper,C.rose,'Kamu menonton',N('watch',w.length),'video',`Data ${fmt(w[0])} sampai ${fmt(w[w.length-1])}`);
     stat(C.mint,C.ink,C.gold,'Perkiraan waktu nonton',N('jam',sec/3600),'jam','Perkiraan dari jarak antarvideo');
-    add(C.ink,C.paper,'#2a1f4a',5,`Jam favoritmu pukul ${peak}`,t=>{
+    add(C.ink,C.paper,C.deco,5,`Jam favoritmu pukul ${peak}`,t=>{
       rise(t,0,()=>fit('Jam favoritmu',60,240,52));
       rise(t,.2,()=>fit(String(peak).padStart(2,'0')+'.00',60,420,170));
       hours.forEach((n,i)=>{const h=Math.max(6,n/hours[peak]*420*ease((t-.4-i*.04)/.7));box(60+i*25,940-h,18,h,8,i===peak?C.gold:C.violet)});
       font(28,500);g.fillStyle=C.paper;['00','06','12','18'].forEach((s,i)=>g.fillText(s,60+i*150,990));
       rise(t,1.5,()=>fit(`Bulan teraktif: ${MONTHS[month]}`,60,1090,40))});
     stat(C.rose,C.ink,C.gold,`Rekor: ${fmt(new Date(days[0][0]))}`,N('rekor',days[0][1]),'video','Ditonton dalam satu hari');
-    persona=night>.2?['Burung Hantu FYP','Sering nonton lewat tengah malam']:d.like.length/w.length>.15?['Si Murah Like','Jempolmu rajin sekali']:w.length/days.length>200?['Maraton Scroller','Sekali buka, susah berhenti']:['Penonton Santai','Scroll secukupnya, lalu lanjut hidup'];
+    // grafik hari, bulan, waktu, dan rentetan
+    const wd=Array(7).fill(0),mo=Array(12).fill(0);w.forEach(t=>{wd[t.getDay()]++;mo[t.getMonth()]++});
+    const keys=[...new Set(w.map(t=>Math.round(new Date(t.getFullYear(),t.getMonth(),t.getDate())/864e5)))];
+    let streak=1,run=1;for(let i=1;i<keys.length;i++){run=keys[i]-keys[i-1]===1?run+1:1;streak=Math.max(streak,run)}
+    const DAY=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+    const bars=(vals,labels,best,t)=>{const step=600/vals.length;vals.forEach((n,i)=>{const h=Math.max(6,n/vals[best]*430*ease((t-.3-i*.06)/.7));box(60+i*step,900-h,step*.7,h,10,i===best?C.gold:C.rose);
+      font(24,500);g.fillStyle=C.paper;g.fillText(labels[i],60+i*step,945)})};
+    const bd=wd.indexOf(Math.max(...wd));
+    add(C.ink,C.paper,C.deco,4.5,`Hari favoritmu ${DAY[bd]}`,t=>{rise(t,0,()=>fit('Hari favoritmu',60,250,56));rise(t,.2,()=>fit(['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][bd],60,390,130));bars(wd,DAY,bd,t)});
+    add(C.ink,C.paper,C.deco,4.5,'Perjalananmu per bulan',t=>{rise(t,0,()=>fit('Naik turun setahun',60,250,58));bars(mo,MONTHS.map(x=>x[0]),mo.indexOf(Math.max(...mo)),t)});
+    const sum=(x,y)=>hours.slice(x,y).reduce((p,q)=>p+q,0),part=[['Dini hari',sum(0,5),C.violet],['Pagi',sum(5,11),C.gold],['Siang',sum(11,16),C.mint],['Sore',sum(16,19),C.rose],['Malam',sum(19,24),C.ink]];
+    add(C.paper,C.ink,C.mint,5,'Pembagian waktu nontonmu',t=>{rise(t,0,()=>fit('Kapan kamu scroll?',60,210,58));
+      let an=-Math.PI/2;const grow=ease(t/1.6);part.forEach(([,n,c])=>{const next=an+n/w.length*Math.PI*2*grow;g.strokeStyle=c;g.lineWidth=110;g.beginPath();g.arc(360,500,180,an,next);g.stroke();an=next});
+      part.forEach(([l,n,c],i)=>rise(t,.6+i*.15,()=>{const yy=800+i*75;box(100,yy,44,44,12,c);g.fillStyle=C.ink;fit(l,170,yy+35,36,300,500);fit(Math.round(n/w.length*100)+'%',500,yy+35,40,140)}))});
+    stat(C.mint,C.ink,C.violet,'Rentetan terpanjang',streak,'hari','Berturut-turut membuka FYP');
+    const share=x=>x/w.length,terms0=rank(d.search.map(x=>x.term.trim().toLowerCase()).filter(Boolean));
+    const m={night:share(sum(0,4)),dawn:share(sum(4,8)),noon:share(sum(11,15)),evening:share(sum(15,19)),weekend:share(wd[0]+wd[6]),
+      satNight:share(w.filter(t=>t.getDay()===6&&t.getHours()>=19).length),watch:w.length,perDay:w.length/keys.length,record:days[0][1],streak,
+      like:share(d.like.length),fav:share(d.fav.length),share:share(d.share.length),comment:share(d.comment.length),search:share(d.search.length),
+      loyal:d.search.length>20&&terms0.length?terms0[0][1]/d.search.length:0};
+    matched=TYPES.map((x,i)=>({x,v:i===TYPES.length-1?1:Math.min(x[3](m),/^(moon|sun)$/.test(x[2])?1.45:9)})).filter(o=>o.v>=1).sort((p,q)=>q.v-p.v).map(o=>o.x);
+    const pick=$('type').value;persona=pick?TYPES.find(x=>x[0]===pick):matched[0];
   }
   // Riwayat: maksimal 8 contoh per jenis, urut waktu
   const hist=[];
   for(const k in d){const a=[...d[k]].sort((a,b)=>a.d-b.d),n=Math.min(8,a.length);for(let i=0;i<n;i++)hist.push({k,...a[Math.floor(i*a.length/n)]})}
   hist.sort((a,b)=>a.d-b.d);
-  if(hist.length){const dur=Math.max(6,hist.length*.3);add(C.ink,C.paper,'#2a1f4a',dur,'Cuplikan riwayat aktivitasmu',t=>{
+  if(hist.length){const dur=Math.max(6,hist.length*.3);add(C.ink,C.paper,C.deco,dur,'Cuplikan riwayat aktivitasmu',t=>{
     const off=Math.max(0,hist.length*140-880)*Math.min(1,Math.max(0,(t-1)/(dur-2)));
     g.save();g.beginPath();g.rect(0,260,720,940);g.clip();
     hist.forEach((h,i)=>{const yy=280+i*140-off;if(yy<120||yy>1220)return;const p=ease((t-i*.1)/.5);if(!p)return;
-      g.save();g.translate((1-p)*720,0);box(48,yy,624,120,24,C.paper);box(68,yy+22,76,76,20,COLOR[h.k]);icon(h.k,86,yy+40,40,C.ink);
+      g.save();g.translate((1-p)*720,0);box(48,yy,624,120,24,C.paper);box(68,yy+22,76,76,20,tint(h.k));icon(h.k,86,yy+40,40,C.ink);
       g.fillStyle=C.ink;fit(h.k==='search'&&h.term&&!hide?`Cari: ${h.term}`:LABEL[h.k],168,yy+56,34,480);
       fit(h.d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),168,yy+95,26,480,500);g.restore()});
     g.restore();g.fillStyle=C.paper;fit('Riwayatmu',60,210,72)})}
   const counts=[['like','like',N('like',d.like.length)],['fav','disimpan',N('fav',d.fav.length)],['share','dibagikan',N('share',d.share.length)],['comment','komentar',N('comment',d.comment.length)]];
   add(C.paper,C.ink,C.mint,4.5,counts.map(c=>`${c[2]} ${c[1]}`).join(', '),t=>{
     rise(t,0,()=>fit('Jejakmu',60,250,80));
-    counts.forEach(([k,label,n],i)=>rise(t,.25+i*.2,()=>{const yy=330+i*185;box(60,yy,600,160,30,COLOR[k]);icon(k,95,yy+50,60,C.ink);g.fillStyle=C.ink;fit(nf(n*ease(t/2)),195,yy+85,76,440);fit(label,195,yy+132,32,440,500)}))});
+    counts.forEach(([k,label,n],i)=>rise(t,.25+i*.2,()=>{const yy=330+i*185;box(60,yy,600,160,30,tint(k));icon(k,95,yy+50,60,C.ink);g.fillStyle=C.ink;fit(nf(n*ease(t/2)),195,yy+85,76,440);fit(label,195,yy+132,32,440,500)}))});
   const terms=hide?[]:rank(d.search.map(x=>x.term.trim().toLowerCase()).filter(Boolean)).slice(0,5);
   if(terms.length)add(C.mint,C.ink,C.violet,4.5,'Paling sering kamu cari: '+terms.map(x=>x[0]).join(', '),t=>{
     rise(t,0,()=>fit('Paling sering dicari',60,250,58));
     terms.forEach(([k,n],i)=>rise(t,.3+i*.25,()=>{const yy=360+i*140;fit(i+1,60,yy+45,70);fit(k,150,yy+32,46,500);fit(nf(N('search',n))+' kali',150,yy+78,28,500,500)}))});
-  if(persona)add(C.violet,C.paper,C.ink,4.5,`Tipe kamu: ${persona[0]}`,t=>{
-    rise(t,0,()=>fit('Tipe kamu tahun ini',60,420,46));
-    persona[0].split(' ').forEach((s,i)=>rise(t,.5+i*.3,()=>fit(s,60,570+i*125,128)));
-    rise(t,1.5,()=>fit(persona[1],60,860,34,600,500))});
+  if(persona){add(C.violet,C.paper,C.ink,5,`Tipe kamu: ${persona[0]}`,t=>{
+    rise(t,0,()=>fit('Tipe kamu tahun ini',60,230,46));
+    rise(t,.3,()=>{g.fillStyle=C.paper;g.beginPath();g.arc(360,450,150,0,7);g.fill();g.save();g.translate(360,450);g.rotate(Math.sin(t*2)*.15);icon(persona[2],-90,-90,180,C.violet);g.restore()});
+    g.fillStyle=C.paper;persona[0].split(' ').forEach((x,i)=>rise(t,.7+i*.25,()=>fit(x,60,740+i*110,108)));
+    rise(t,1.7,()=>fit(persona[1],60,1110,32,600,500))});
+    const badges=matched.filter(x=>x!==persona&&x!==TYPES.at(-1)).slice(0,5);
+    if(badges.length)add(C.ink,C.paper,C.deco,4.5,'Lencanamu: '+badges.map(x=>x[0]).join(', '),t=>{
+      rise(t,0,()=>fit('Lencana tambahan',60,240,60));
+      badges.forEach((x,i)=>rise(t,.3+i*.2,()=>{const yy=310+i*165;box(60,yy,600,140,28,C.paper);box(84,yy+22,96,96,48,[C.gold,C.rose,C.mint,C.violet,C.gold][i]);icon(x[2],106,yy+44,52,C.ink);g.fillStyle=C.ink;fit(x[0],205,yy+85,40,430)}))})}
   add(C.gold,C.ink,C.rose,5,`Rangkuman ${y}`,t=>{
     rise(t,0,()=>fit(`Rangkuman ${y}${isDemo?' (contoh)':''}`,60,250,58));
     const rows=[['Video ditonton',nf(N('watch',w.length))],['Perkiraan jam',nf(N('jam',sec/3600))],['Like',nf(N('like',d.like.length))],['Pencarian',nf(N('search',d.search.length))]];
@@ -319,13 +392,14 @@ function draw(){
 }
 function setPlaying(v){playing=v;$('play').innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="'+(v?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5l11 7-11 7z')+'"/></svg>'}
 function loop(ts){
-  if(playing)now=Math.min(total,now+Math.min(.1,(ts-last)/1000));last=ts;draw();
+  if(playing)now=Math.min(total,now+Math.min(.1,(ts-last)/1000)*+$('speed').value);last=ts;draw();
   if(playing&&now>=total){setPlaying(false);if(recorder)setTimeout(stopRec,400)}
   raf=requestAnimationFrame(loop);
 }
 function seek(i){i=Math.max(0,Math.min(scenes.length-1,i));now=scenes[i].start+(playing?0:scenes[i].dur-.01)}
 const idx=()=>{const i=scenes.findIndex(s=>now<s.start+s.dur);return i<0?scenes.length-1:i};
-function restart(){build(year);now=0;setPlaying(true)}
+function restart(){build(year);now=0;setPlaying(true);
+  $('jump').innerHTML=scenes.map((x,i)=>`<button data-i="${i}" aria-label="Adegan ${i+1}">${i+1}</button>`).join('')}
 function openStory(){
   seed=1+Math.random()*1000;
   const years=[...new Set(Object.values(data).flat().map(x=>x.d.getFullYear()))].sort((a,b)=>b-a);
@@ -338,16 +412,17 @@ let recorder=null,audio=null,chunks=[],blob=null,cancelled=false,usedType='';
 const badTypes=new Set();
 function recordFailed(){badTypes.add(usedType);$('result').classList.add('hide');$('note').textContent='Videonya gagal dibuat. Tekan Rekam lagi untuk mencoba format lain.'}
 $('vid').onerror=()=>{if(blob&&!$('result').classList.contains('hide'))recordFailed()};
-function music(ac,out,len){ // musik latar buatan sendiri
+function music(ac,out,len){
+  const song=+$('song').value;if(song<0)return; // musik latar buatan sendiri
   const master=ac.createGain();master.gain.value=.5;master.connect(out);master.connect(ac.destination);
   const note=(f,at,d,v,type)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;
     a.gain.setValueAtTime(v,at);a.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(a);a.connect(master);o.start(at);o.stop(at+d)};
-  const chords=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]],t0=ac.currentTime+.05;
-  for(let i=0;i*.25<len;i++){const at=t0+i*.25,ch=chords[Math.floor(i/8)%4];
-    note(ch[i%3]*2,at,.22,.18,'triangle');if(i%8===0)note(ch[0]/2,at,1.8,.35,'sine');if(i%2===0)note(110,at,.12,.4,'sine')}
+  const beat=[.25,.36,.18][song],wave=['triangle','sine','square'][song],chords=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]],t0=ac.currentTime+.05;
+  for(let i=0;i*beat<len;i++){const at=t0+i*beat,ch=chords[Math.floor(i/8)%4];
+    note(ch[i%3]*2,at,beat*.9,song===2?.08:.18,wave);if(i%8===0)note(ch[0]/2,at,1.8,.35,'sine');if(i%2===0)note(110,at,.12,.4,'sine')}
 }
 function endRecUI(){recorder=null;audio&&audio.close();audio=null;$('recText').textContent='Rekam jadi video';
-  ['prev','next','play','year','close','hideq','shuffle'].forEach(i=>$(i).disabled=false)}
+  ['prev','next','play','year','close','hideq','shuffle','opts','shot'].forEach(i=>$(i).disabled=false)}
 function stopRec(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
 $('rec').onclick=()=>{
   if(recorder){cancelled=true;stopRec();return}
@@ -356,7 +431,7 @@ $('rec').onclick=()=>{
     restart();draw();
     const stream=cv.captureStream(30);
     const AC=window.AudioContext||window.webkitAudioContext;
-    if(AC){audio=new AC();audio.resume();const out=audio.createMediaStreamDestination();music(audio,out,total);stream.addTrack(out.stream.getAudioTracks()[0])}
+    if(AC&&+$('song').value>=0){audio=new AC();audio.resume();const out=audio.createMediaStreamDestination();music(audio,out,total/+$('speed').value);stream.addTrack(out.stream.getAudioTracks()[0])}
     const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>!badTypes.has(t)&&MediaRecorder.isTypeSupported(t));
     usedType=type;
     recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6});chunks=[];cancelled=false;
@@ -366,21 +441,28 @@ $('rec').onclick=()=>{
       blob=new Blob(chunks,{type:mime});if(blob.size<10000){recordFailed();return}$('vid').src=URL.createObjectURL(blob);$('resNote').textContent='';$('result').classList.remove('hide')};
     recorder.onerror=()=>{cancelled=true;badTypes.add(type);stopRec();setTimeout(()=>$('note').textContent='Perekaman gagal. Tekan Rekam lagi untuk mencoba format lain.',300)};
     recorder.start();
-    ['prev','next','play','year','close','hideq','shuffle'].forEach(i=>$(i).disabled=true);
-    $('recText').textContent='Batalkan rekaman';$('note').textContent=`Merekam sekitar ${Math.ceil(total)} detik. Biarkan layar tetap terbuka.`;
+    ['prev','next','play','year','close','hideq','shuffle','opts','shot'].forEach(i=>$(i).disabled=true);
+    $('recText').textContent='Batalkan rekaman';$('note').textContent=`Merekam sekitar ${Math.ceil(total/+$('speed').value)} detik. Biarkan layar tetap terbuka.`;
   }catch(e){endRecUI();$('note').textContent='Perekaman gagal di perangkat ini.'}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&recorder){cancelled=true;stopRec()}});
 
 const downloads=window.claude?.use?window.claude.use('downloads'):Promise.resolve(null);
-$('save').onclick=async()=>{
-  const ext=blob.type.includes('mp4')?'mp4':'webm',note=$('resNote');
-  try{const name=`wrapped-${year}.${ext}`;const d=await downloads;
-    if(!d&&!window.claude){const a=document.createElement('a');a.href=$('vid').src;a.download=name;document.body.appendChild(a);a.click();a.remove();note.textContent='Unduhan dimulai. Cek folder Download.';return}
-    if(!d){note.textContent='Unduhan tidak tersedia di tampilan ini. Buka lewat claude.ai dengan akun pemiliknya.';return}
-    await d.save({filename:name,data:blob});note.textContent=ext==='mp4'?'Video tersimpan.':'Tersimpan sebagai WebM karena browser ini belum bisa merekam MP4.';
+async function saveFile(data,name,note){
+  try{const d=await downloads;
+    if(!d&&!window.claude){const a=document.createElement('a'),url=URL.createObjectURL(data);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);note.textContent='Unduhan dimulai. Cek folder Download.';return}
+    if(!d){note.textContent='Unduhan tidak tersedia di tampilan ini.';return}
+    await d.save({filename:name,data});note.textContent='Tersimpan.';
   }catch(e){note.textContent=e.code==='declined'?'Unduhan dibatalkan.':'Gagal mengunduh. Coba buka di browser.'}
-};
+}
+$('save').onclick=()=>saveFile(blob,`wrapped-${year}.${blob.type.includes('mp4')?'mp4':'webm'}`,$('resNote'));
+$('shot').onclick=()=>{setPlaying(false);cv.toBlob(b=>saveFile(b,`wrapped-${year}-${idx()+1}.png`,$('note')),'image/png')};
+$('opts').onclick=()=>{setPlaying(false);$('sheet').classList.remove('hide')};
+$('done').onclick=()=>{$('sheet').classList.add('hide');setPlaying(true)};
+$('jump').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;$('sheet').classList.add('hide');setPlaying(true);seek(+i)};
+$('theme').onchange=()=>{setTheme($('theme').value);restart()};
+$('type').innerHTML+=TYPES.map(x=>`<option>${x[0]}</option>`).join('');
+$('type').onchange=restart;
 $('back').onclick=()=>{$('vid').pause();$('result').classList.add('hide');$('note').textContent=''};
 $('play').onclick=()=>{if(!playing&&now>=total)now=0;setPlaying(!playing)};
 $('prev').onclick=()=>seek(idx()-1);$('next').onclick=()=>seek(idx()+1);
@@ -388,7 +470,7 @@ cv.onclick=e=>{if(recorder)return;const r=cv.getBoundingClientRect();seek(idx()+
 $('year').onchange=e=>{year=+e.target.value;restart()};
 $('hideq').onchange=restart;
 $('shuffle').onclick=()=>{seed=1+Math.random()*1000;restart()};
-$('close').onclick=()=>{cancelAnimationFrame(raf);$('story').classList.add('hide');$('home').classList.remove('hide')};
+$('close').onclick=()=>{$('sheet').classList.add('hide');cancelAnimationFrame(raf);$('story').classList.add('hide');$('home').classList.remove('hide')};
 addEventListener('keydown',e=>{if(recorder||$('story').classList.contains('hide'))return;if(e.key==='ArrowRight')seek(idx()+1);if(e.key==='ArrowLeft')seek(idx()-1)});
 ['copy','cut','contextmenu','selectstart','dragstart','gesturestart','dblclick'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
