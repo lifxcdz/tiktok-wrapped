@@ -333,7 +333,10 @@ function openStory(){
   restart();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
 
-let recorder=null,audio=null,chunks=[],blob=null,cancelled=false;
+let recorder=null,audio=null,chunks=[],blob=null,cancelled=false,usedType='';
+const badTypes=new Set();
+function recordFailed(){badTypes.add(usedType);$('result').classList.add('hide');$('note').textContent='Videonya gagal dibuat. Tekan Rekam lagi untuk mencoba format lain.'}
+$('vid').onerror=()=>{if(blob&&!$('result').classList.contains('hide'))recordFailed()};
 function music(ac,out,len){ // musik latar buatan sendiri
   const master=ac.createGain();master.gain.value=.5;master.connect(out);master.connect(ac.destination);
   const note=(f,at,d,v,type)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;
@@ -353,13 +356,15 @@ $('rec').onclick=()=>{
     const stream=cv.captureStream(30);
     const AC=window.AudioContext||window.webkitAudioContext;
     if(AC){audio=new AC();audio.resume();const out=audio.createMediaStreamDestination();music(audio,out,total);stream.addTrack(out.stream.getAudioTracks()[0])}
-    const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>!badTypes.has(t)&&MediaRecorder.isTypeSupported(t));
+    usedType=type;
     recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6});chunks=[];cancelled=false;
     recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
     recorder.onstop=()=>{const mime=recorder.mimeType||type;stream.getTracks().forEach(t=>t.stop());endRecUI();
       if(cancelled){$('note').textContent='Rekaman dibatalkan.';return}
-      blob=new Blob(chunks,{type:mime});$('vid').src=URL.createObjectURL(blob);$('resNote').textContent='';$('result').classList.remove('hide')};
-    recorder.start(500);
+      blob=new Blob(chunks,{type:mime});if(blob.size<10000){recordFailed();return}$('vid').src=URL.createObjectURL(blob);$('resNote').textContent='';$('result').classList.remove('hide')};
+    recorder.onerror=()=>{cancelled=true;badTypes.add(type);stopRec();setTimeout(()=>$('note').textContent='Perekaman gagal. Tekan Rekam lagi untuk mencoba format lain.',300)};
+    recorder.start();
     ['prev','next','play','year','close','hideq','shuffle'].forEach(i=>$(i).disabled=true);
     $('recText').textContent='Batalkan rekaman';$('note').textContent=`Merekam sekitar ${Math.ceil(total)} detik. Biarkan layar tetap terbuka.`;
   }catch(e){endRecUI();$('note').textContent='Perekaman gagal di perangkat ini.'}
@@ -369,8 +374,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&recorder){
 const downloads=window.claude?.use?window.claude.use('downloads'):Promise.resolve(null);
 $('save').onclick=async()=>{
   const ext=blob.type.includes('mp4')?'mp4':'webm',note=$('resNote');
-  try{const d=await downloads;if(!d){note.textContent='Unduhan tidak tersedia di tampilan ini. Buka lewat claude.ai dengan akun pemiliknya.';return}
-    await d.save({filename:`wrapped-${year}.${ext}`,data:blob});note.textContent=ext==='mp4'?'Video tersimpan.':'Tersimpan sebagai WebM karena browser ini belum bisa merekam MP4.';
+  try{const name=`wrapped-${year}.${ext}`;const d=await downloads;
+    if(!d&&!window.claude){const a=document.createElement('a');a.href=$('vid').src;a.download=name;document.body.appendChild(a);a.click();a.remove();note.textContent='Unduhan dimulai. Cek folder Download.';return}
+    if(!d){note.textContent='Unduhan tidak tersedia di tampilan ini. Buka lewat claude.ai dengan akun pemiliknya.';return}
+    await d.save({filename:name,data:blob});note.textContent=ext==='mp4'?'Video tersimpan.':'Tersimpan sebagai WebM karena browser ini belum bisa merekam MP4.';
   }catch(e){note.textContent=e.code==='declined'?'Unduhan dibatalkan.':'Gagal mengunduh. Coba buka di browser.'}
 };
 $('back').onclick=()=>{$('vid').pause();$('result').classList.add('hide');$('note').textContent=''};
