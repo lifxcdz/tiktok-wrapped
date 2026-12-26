@@ -80,7 +80,7 @@ small{opacity:.6;line-height:1.4}
 </section>
 <script>
 const $=id=>document.getElementById(id);
-let data,isDemo=false,index=0;
+let uji=null,data,isDemo=false,index=0;
 const empty=()=>({watch:[],like:[],fav:[],share:[],comment:[],search:[]});
 
 function parseDate(s){
@@ -133,9 +133,9 @@ $('file').onchange=async e=>{
   try{
     const texts=/\.zip$/i.test(f.name)?await unzipJson(await f.arrayBuffer()):[await f.text()];
     const out=empty();
-    for(const t of texts)walk(JSON.parse(t),'',out);
+    let test=null;for(const t of texts){const j=JSON.parse(t);test=j.DataUji||test;walk(j,'',out)}
     if(!Object.values(out).some(a=>a.length))throw Error('Riwayat aktivitas tidak ditemukan di file ini.');
-    data=out;isDemo=false;$('msg').textContent='';openStory();
+    data=out;uji=test;isDemo=!!test;$('msg').textContent='';openStory();
   }catch(err){
     $('msg').textContent=err instanceof SyntaxError?'File ini bukan JSON yang valid.':err.message;
   }
@@ -157,7 +157,7 @@ function demoData(){
   }
   return out;
 }
-$('demo').onclick=()=>{data=demoData();isDemo=true;openStory()};
+$('demo').onclick=()=>{data=demoData();uji=null;isDemo=true;openStory()};
 
 
 const nf=n=>Math.round(n).toLocaleString('id-ID');
@@ -258,21 +258,22 @@ function build(y){
     rise(t,.6,()=>fit('versi TikTok-mu.',60,770,64));
     rise(t,1,()=>fit(HANDLE,60,880,56))});
   let sec=0,persona=null,days=[];
+  const N=(k,v)=>Number(uji?.[k]??v);
   if(w.length){
     for(let i=1;i<w.length;i++){const gap=(w[i]-w[i-1])/1000;if(gap<=300)sec+=gap}
     const hours=Array(24).fill(0);w.forEach(t=>hours[t.getHours()]++);
     const peak=hours.indexOf(Math.max(...hours));days=rank(w.map(t=>t.toDateString()));
     const month=rank(w.map(t=>t.getMonth()))[0][0],fmt=t=>t.toLocaleDateString('id-ID',{day:'numeric',month:'long'});
     const night=hours.slice(0,5).reduce((a,b)=>a+b,0)/w.length;
-    stat(C.violet,C.paper,C.rose,'Kamu menonton',w.length,'video',`Data ${fmt(w[0])} sampai ${fmt(w[w.length-1])}`);
-    stat(C.mint,C.ink,C.gold,'Perkiraan waktu nonton',sec/3600,'jam','Perkiraan dari jarak antarvideo');
+    stat(C.violet,C.paper,C.rose,'Kamu menonton',N('watch',w.length),'video',`Data ${fmt(w[0])} sampai ${fmt(w[w.length-1])}`);
+    stat(C.mint,C.ink,C.gold,'Perkiraan waktu nonton',N('jam',sec/3600),'jam','Perkiraan dari jarak antarvideo');
     add(C.ink,C.paper,'#2a1f4a',5,`Jam favoritmu pukul ${peak}`,t=>{
       rise(t,0,()=>fit('Jam favoritmu',60,240,52));
       rise(t,.2,()=>fit(String(peak).padStart(2,'0')+'.00',60,420,170));
       hours.forEach((n,i)=>{const h=Math.max(6,n/hours[peak]*420*ease((t-.4-i*.04)/.7));box(60+i*25,940-h,18,h,8,i===peak?C.gold:C.violet)});
       font(28,500);g.fillStyle=C.paper;['00','06','12','18'].forEach((s,i)=>g.fillText(s,60+i*150,990));
       rise(t,1.5,()=>fit(`Bulan teraktif: ${MONTHS[month]}`,60,1090,40))});
-    stat(C.rose,C.ink,C.gold,`Rekor: ${fmt(new Date(days[0][0]))}`,days[0][1],'video','Ditonton dalam satu hari');
+    stat(C.rose,C.ink,C.gold,`Rekor: ${fmt(new Date(days[0][0]))}`,N('rekor',days[0][1]),'video','Ditonton dalam satu hari');
     persona=night>.2?['Burung Hantu FYP','Sering nonton lewat tengah malam']:d.like.length/w.length>.15?['Si Murah Like','Jempolmu rajin sekali']:w.length/days.length>200?['Maraton Scroller','Sekali buka, susah berhenti']:['Penonton Santai','Scroll secukupnya, lalu lanjut hidup'];
   }
   // Riwayat: maksimal 8 contoh per jenis, urut waktu
@@ -287,21 +288,21 @@ function build(y){
       g.fillStyle=C.ink;fit(h.k==='search'&&h.term&&!hide?`Cari: ${h.term}`:LABEL[h.k],168,yy+56,34,480);
       fit(h.d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),168,yy+95,26,480,500);g.restore()});
     g.restore();g.fillStyle=C.paper;fit('Riwayatmu',60,210,72)})}
-  const counts=[['like','like',d.like.length],['fav','disimpan',d.fav.length],['share','dibagikan',d.share.length],['comment','komentar',d.comment.length]];
+  const counts=[['like','like',N('like',d.like.length)],['fav','disimpan',N('fav',d.fav.length)],['share','dibagikan',N('share',d.share.length)],['comment','komentar',N('comment',d.comment.length)]];
   add(C.paper,C.ink,C.mint,4.5,counts.map(c=>`${c[2]} ${c[1]}`).join(', '),t=>{
     rise(t,0,()=>fit('Jejakmu',60,250,80));
     counts.forEach(([k,label,n],i)=>rise(t,.25+i*.2,()=>{const yy=330+i*185;box(60,yy,600,160,30,COLOR[k]);icon(k,95,yy+50,60,C.ink);g.fillStyle=C.ink;fit(nf(n*ease(t/2)),195,yy+85,76,440);fit(label,195,yy+132,32,440,500)}))});
   const terms=hide?[]:rank(d.search.map(x=>x.term.trim().toLowerCase()).filter(Boolean)).slice(0,5);
   if(terms.length)add(C.mint,C.ink,C.violet,4.5,'Paling sering kamu cari: '+terms.map(x=>x[0]).join(', '),t=>{
     rise(t,0,()=>fit('Paling sering dicari',60,250,58));
-    terms.forEach(([k,n],i)=>rise(t,.3+i*.25,()=>{const yy=360+i*140;fit(i+1,60,yy+45,70);fit(k,150,yy+32,46,500);fit(nf(n)+' kali',150,yy+78,28,500,500)}))});
+    terms.forEach(([k,n],i)=>rise(t,.3+i*.25,()=>{const yy=360+i*140;fit(i+1,60,yy+45,70);fit(k,150,yy+32,46,500);fit(nf(N('search',n))+' kali',150,yy+78,28,500,500)}))});
   if(persona)add(C.violet,C.paper,C.ink,4.5,`Tipe kamu: ${persona[0]}`,t=>{
     rise(t,0,()=>fit('Tipe kamu tahun ini',60,420,46));
     persona[0].split(' ').forEach((s,i)=>rise(t,.5+i*.3,()=>fit(s,60,570+i*125,128)));
     rise(t,1.5,()=>fit(persona[1],60,860,34,600,500))});
   add(C.gold,C.ink,C.rose,5,`Rangkuman ${y}`,t=>{
     rise(t,0,()=>fit(`Rangkuman ${y}${isDemo?' (contoh)':''}`,60,250,58));
-    const rows=[['Video ditonton',nf(w.length)],['Perkiraan jam',nf(sec/3600)],['Like',nf(d.like.length)],['Pencarian',nf(d.search.length)]];
+    const rows=[['Video ditonton',nf(N('watch',w.length))],['Perkiraan jam',nf(N('jam',sec/3600))],['Like',nf(N('like',d.like.length))],['Pencarian',nf(N('search',d.search.length))]];
     if(persona)rows.push(['Tipe',persona[0]]);
     rows.forEach(([a,b],i)=>rise(t,.2+i*.15,()=>{const yy=330+i*150;box(60,yy,600,130,24,C.paper);g.fillStyle=C.ink;fit(a,90,yy+45,28,540,500);fit(b,90,yy+103,54,540)}))});
   let at=0;for(const s of list){s.start=at;at+=s.dur}
