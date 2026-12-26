@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Wrapped untuk TikTok-mu</title>
+<meta name="claude:search" content="Rekap tidak resmi dari file data TikTok milik sendiri, mirip Spotify Wrapped. Unggah file JSON atau ZIP, tonton animasi statistik dan riwayat, lalu rekam menjadi video dan unduh. Ada mode contoh.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap">
+<style>
+:root{--ink:#17102b;--paper:#fff7ec;--gold:#ffc53d;--rose:#ff5d8f;--mint:#5ee6b5;--violet:#7b61ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--paper);font-family:'Bricolage Grotesque',system-ui,sans-serif}
+button,select{font:inherit;cursor:pointer;color:inherit}
+svg{flex:none}
+*{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{touch-action:pan-x pan-y}
+:focus{outline:none}
+:focus-visible,button:active,summary:active,.btn:active,select:active{outline:2px solid var(--paper);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{min-height:100%;max-width:460px;margin:auto;padding:28px 22px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+#home h1{font-size:clamp(48px,15vw,66px);line-height:.92;letter-spacing:-.03em;font-weight:800}
+#home p{line-height:1.5;opacity:.85}
+.reels{display:flex;gap:10px;height:190px;overflow:hidden;transform:rotate(-4deg);margin:0 -8px}
+.reels svg{flex:1;min-width:0;height:380px;animation:roll 9s linear infinite}
+.reels svg:nth-child(2){animation-direction:reverse}
+.reels svg:nth-child(3){animation-duration:13s}
+@keyframes roll{to{transform:translateY(-190px)}}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border:0;border-radius:18px;font-weight:800;background:var(--gold);color:var(--ink);cursor:pointer}
+.btn.alt{background:none;color:var(--paper);box-shadow:inset 0 0 0 2px #fff7ec55}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.btn:has(:focus-visible){outline:2px solid var(--paper)}
+details{font-size:14px;border-top:1px solid #fff7ec33;padding-top:12px}
+details ol{padding:8px 0 0 18px;line-height:1.6}
+.me{align-self:flex-start;display:flex;gap:8px;align-items:center;padding:8px 14px;border-radius:99px;background:var(--rose);color:var(--ink);font-weight:800;text-decoration:none}
+#msg{color:var(--gold);font-size:14px;min-height:1.3em}
+small{opacity:.6;line-height:1.4}
+</style>
+<main id="home">
+<div class="reels" aria-hidden="true" id="reels"></div>
+<div class="me"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Dibuat oleh @liffyn0</div>
+<h1>Setahun scroll-mu, diputar ulang.</h1>
+<p>Buka file data TikTok, tonton rekapnya, lalu rekam jadi video. File diproses di perangkatmu.</p>
+<label class="btn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>Pilih file data (.json / .zip)<input id="file" type="file" accept=".json,.zip,application/json,application/zip"></label>
+<button class="btn alt" id="demo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>Coba dengan data contoh</button>
+<div id="msg" role="status"></div>
+<details><summary>Cara mengambil data TikTok</summary>
+<ol><li>Buka TikTok, masuk ke Profil, lalu tombol menu</li><li>Pilih Pengaturan dan privasi, lalu Akun, lalu Unduh data kamu</li><li>Pilih format <b>JSON</b> dan minta data</li><li>Setelah siap, unduh lalu pilih filenya di sini</li></ol></details>
+<small>Proyek penggemar, tidak resmi, dan tidak berafiliasi dengan TikTok. Tidak perlu login.</small>
+</main>
+<style>
+#story{height:100%;max-width:460px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:10px}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{max-width:100%;max-height:100%;aspect-ratio:9/16;border-radius:22px;touch-action:pan-x pan-y}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ib,.row select{display:flex;align-items:center;justify-content:center;gap:8px;min-width:46px;height:46px;padding:0 12px;border:0;border-radius:14px;background:#ffffff1a}
+.row select option{color:var(--ink)}
+#rec{flex:1;background:var(--rose);color:var(--ink);font-weight:800}
+.opt{font-size:13px;display:flex;gap:8px;align-items:center}
+#note{font-size:13px;color:var(--gold);text-align:center}
+#result{position:fixed;inset:0;background:var(--ink);padding:16px;display:flex;flex-direction:column;gap:12px;max-width:460px;margin:auto}
+#vid{flex:1;min-height:0;width:100%}
+</style>
+<section id="story" class="hide" aria-label="Rekap">
+<div id="stage"><canvas id="cv" width="720" height="1280" role="img"></canvas></div>
+<label class="opt"><input type="checkbox" id="hideq">Sembunyikan kata pencarian</label>
+<div id="note" role="status"></div>
+<div class="row"><button class="ib" id="close" aria-label="Tutup"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="ib" id="prev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" id="play" aria-label="Jeda atau putar"></button><button class="ib" id="next" aria-label="Berikutnya"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><select id="year" aria-label="Tahun"></select></div>
+<div class="row"><button class="ib" id="shuffle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c6 0 6 10 12 10h3M3 17h3c6 0 6-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Acak</button><button class="ib" id="rec"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg><span id="recText">Rekam jadi video</span></button></div>
+</section>
+<section id="result" class="hide" aria-label="Hasil rekaman">
+<video id="vid" controls playsinline></video>
+<div id="resNote" role="status" style="font-size:14px;color:var(--gold)"></div>
+<button class="btn" id="save"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Unduh video</button>
+<button class="btn alt" id="back"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Kembali</button>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+let data,isDemo=false,index=0;
+const empty=()=>({watch:[],like:[],fav:[],share:[],comment:[],search:[]});
+
+function parseDate(s){
+  const m=/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d):(\d\d)/.exec(s||'');
+  return m?new Date(Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6])):null; // ekspor TikTok memakai UTC
+}
+function classify(path){
+  const p=path.toLowerCase();
+  if(/brows|watch ?history|watchhistory/.test(p)&&!/shop|product|live/.test(p))return'watch';
+  if(/favou?ritevideo|favorite video/.test(p))return'fav';
+  if(/like ?list|itemfavorite|likelist/.test(p))return'like';
+  if(/search/.test(p)&&!/shop/.test(p))return'search';
+  if(/share ?history|sharehistory/.test(p))return'share';
+  if(/comment/.test(p))return'comment';
+}
+function walk(node,path,out){
+  if(Array.isArray(node)){
+    const type=classify(path);
+    if(type)for(const x of node){
+      const d=x&&parseDate(x.Date||x.date);
+      if(d)out[type].push({d,term:x.SearchTerm||x.searchTerm||''});
+    }
+  }else if(node&&typeof node==='object')for(const k in node)walk(node[k],path+'/'+k,out);
+}
+
+async function unzipJson(buf){
+  const v=new DataView(buf),dec=new TextDecoder();
+  let end=buf.byteLength-22;
+  while(end>=0&&v.getUint32(end,true)!==0x06054b50)end--;
+  if(end<0)throw Error('File ZIP rusak.');
+  let p=v.getUint32(end+16,true);const texts=[];
+  for(let n=v.getUint16(end+10,true);n>0;n--){
+    const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),
+      skip=v.getUint16(p+30,true)+v.getUint16(p+32,true),off=v.getUint32(p+42,true),
+      name=dec.decode(new Uint8Array(buf,p+46,nl));
+    p+=46+nl+skip;
+    if(!/\.json$/i.test(name))continue;
+    const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);
+    let blob=new Blob([new Uint8Array(buf,start,size)]);
+    if(method===8)blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    texts.push(await blob.text());
+  }
+  if(!texts.length)throw Error('Tidak ada file JSON di ZIP. Minta data dalam format JSON, bukan TXT.');
+  return texts;
+}
+
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('msg').textContent='Membaca data…';
+  try{
+    const texts=/\.zip$/i.test(f.name)?await unzipJson(await f.arrayBuffer()):[await f.text()];
+    const out=empty();
+    for(const t of texts)walk(JSON.parse(t),'',out);
+    if(!Object.values(out).some(a=>a.length))throw Error('Riwayat aktivitas tidak ditemukan di file ini.');
+    data=out;isDemo=false;$('msg').textContent='';openStory();
+  }catch(err){
+    $('msg').textContent=err instanceof SyntaxError?'File ini bukan JSON yang valid.':err.message;
+  }
+  e.target.value='';
+};
+
+function demoData(){
+  const out=empty(),y=new Date().getFullYear();let seed=7;
+  const r=n=>(seed=(seed*48271)%2147483647)%n;
+  const hours=[7,12,13,19,20,21,21,22,22,23,0];
+  for(let s=0;s<700;s++){
+    let t=new Date(y,r(12),1+r(28),hours[r(hours.length)],r(60)).getTime();
+    for(let i=5+r(40);i>0;i--){
+      t+=(8+r(50))*1000;const d=new Date(t);if(d>Date.now())break;out.watch.push({d});
+      if(!r(14))out.like.push({d});if(!r(70))out.fav.push({d});
+      if(!r(90))out.share.push({d});if(!r(110))out.comment.push({d});
+      if(!r(60))out.search.push({d,term:['resep mie','tutorial kotlin','kucing lucu','lagu viral','outfit','tips edit video'][r(r(6)+1)]});
+    }
+  }
+  return out;
+}
+$('demo').onclick=()=>{data=demoData();isDemo=true;openStory()};
+
+
+const nf=n=>Math.round(n).toLocaleString('id-ID');
+const MONTHS='Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
+const C={ink:'#17102b',paper:'#fff7ec',gold:'#ffc53d',rose:'#ff5d8f',mint:'#5ee6b5',violet:'#7b61ff'};
+const HANDLE='@liffyn0';
+const ICONS={watch:'M8 5l11 7-11 7z',like:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.800 4.500 4.500 0 0 1 8 2.800c0 6-8 11-8 11z',fav:'M6 4h12v17l-6-4-6 4z',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5.200 12.200L21 21',share:'M14 5l7 7-7 7v-4c-6 0-9 2-11 5 0-7 4-11 11-11z',comment:'M4 5h16v11H10l-6 4z'};
+const LABEL={watch:'Nonton video',like:'Menyukai video',fav:'Menyimpan video',search:'Mencari',share:'Membagikan',comment:'Berkomentar'};
+const COLOR={watch:C.violet,like:C.rose,fav:C.gold,search:C.mint,share:C.gold,comment:C.rose};
+function rank(a){const m=new Map;for(const k of a)m.set(k,(m.get(k)||0)+1);return[...m].sort((a,b)=>b[1]-a[1])}
+
+$('reels').innerHTML=[0,1,2].map(c=>'<svg viewBox="0 0 100 380" preserveAspectRatio="none">'+[0,1,2,3].map(i=>{
+  const col=[C.rose,C.violet,C.mint,C.gold][(i+c)%2+(c%2)*2],k=['watch','like','fav','search'][(i+c)%2];
+  return`<g transform="translate(0 ${i*95})"><rect width="100" height="87" rx="12" fill="${col}"/><g transform="translate(32 26) scale(1.5)" fill="none" stroke="${C.ink}" stroke-width="2"><path d="${ICONS[k]}"/></g></g>`}).join('')+'</svg>').join('');
+
+const cv=$('cv'),g=cv.getContext('2d');
+let scenes=[],total=0,now=0,last=0,playing=false,raf=0,year=0,current=-1;
+const ease=p=>1-Math.pow(1-Math.min(1,Math.max(0,p)),3);
+const font=(s,w=800)=>g.font=`${w} ${s}px 'Bricolage Grotesque',system-ui,sans-serif`;
+function fit(text,x,y,size,max=600,w=800){text=String(text);font(size,w);while(g.measureText(text).width>max&&size>22)font(size-=4,w);
+  if(g.measureText(text).width>max){while(text.length>1&&g.measureText(text+'…').width>max)text=text.slice(0,-1);text+='…'}g.fillText(text,x,y)}
+function icon(k,x,y,s,color){g.save();g.translate(x,y);g.scale(s/24,s/24);g.strokeStyle=color;g.lineWidth=2.2;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(ICONS[k]));g.restore()}
+function box(x,y,w,h,r,fill){g.fillStyle=fill;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()}
+let seed=1,sceneNo=0,element=0;
+const rnd=(a,b=0,c=0)=>{const v=Math.sin(seed*12.9898+a*78.233+b*37.719+c*4.581)*43758.5453;return v-Math.floor(v)};
+const back=p=>1+2.7*Math.pow(p-1,3)+1.7*Math.pow(p-1,2);
+const PAL=[C.gold,C.rose,C.mint,C.violet,C.paper];
+// Teks masuk dengan gaya acak
+function rise(t,delay,fn){
+  const style=Math.floor(rnd(sceneNo,++element)*7),p=Math.min(1,Math.max(0,(t-delay)/.7));if(!p)return;
+  const q=1-back(p);g.save();g.globalAlpha=Math.min(1,p*2.5);
+  if(style===0)g.translate(-720*q,0);else if(style===1)g.translate(720*q,0);else if(style===2)g.translate(0,260*q);else if(style===3)g.translate(0,-320*q);
+  else{g.translate(360,640);if(style===4)g.scale(1-.7*q,1-.7*q);else if(style===5)g.rotate(-.5*q);else g.scale(1,Math.max(.02,1-q));g.translate(-360,-640)}
+  fn();g.restore();
+}
+// Latar bergerak: 5 ragam
+function backdrop(kind,t,color){
+  g.save();g.strokeStyle=g.fillStyle=color;g.globalAlpha=.45;
+  if(kind===0){g.lineWidth=40;for(let i=0;i<4;i++){g.beginPath();g.arc(660,1220,70+i*90+Math.sin(t*2+i)*24,0,7);g.stroke()}}
+  else if(kind===1){g.translate(360,640);g.rotate(t*.15);for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(0,0);g.lineTo(900,-90);g.lineTo(900,90);g.fill()}}
+  else if(kind===2){for(let i=0;i<4;i++){g.beginPath();const x=360+Math.sin(t*.7+i*2)*300,y=640+Math.cos(t*.5+i*1.7)*520;
+    for(let a=0;a<=6.3;a+=.2){const r=170+Math.sin(a*3+t*2+i)*35;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()}}
+  else if(kind===3){g.lineWidth=14;for(let y=-100;y<1400;y+=130){g.beginPath();for(let x=-20;x<=740;x+=20)g.lineTo(x,y+Math.sin(x/70+t*2+y)*34+(t*30)%130);g.stroke()}}
+  else{g.lineWidth=8;g.translate(360,640);for(let i=0;i<12;i++){const z=(i/12+t*.12)%1;g.save();g.rotate(z*2+t*.1);g.strokeRect(-z*600,-z*600,z*1200,z*1200);g.restore()}}
+  g.restore();
+}
+// Partikel: 6 jenis, gerak berbeda-beda
+function particles(kind,t,bg){
+  const cols=PAL.filter(c=>c!==bg);
+  for(let i=0;i<70;i++){
+    const a=rnd(i,1),b=rnd(i,2),c=rnd(i,3),col=cols[i%cols.length],sz=10+c*22;let x=a*720,y,rot=t*(c*6-3);
+    if(kind===0){y=(b*1400+t*(160+c*260))%1400-60;x+=Math.sin(t*3+i)*30}            // konfeti jatuh
+    else if(kind===1){y=1340-(b*1400+t*(100+c*200))%1400;x+=Math.sin(t*2+i)*45;rot=Math.sin(t*2+i)*.4} // hati naik
+    else if(kind===2){const r=(b+t*(.18+c*.25))%1*850,an=a*6.283+t*.3;x=360+Math.cos(an)*r;y=640+Math.sin(an)*r} // bintang menyebar
+    else if(kind===3){y=b*1280+Math.sin(t*1.5+i)*60;x=(a*820+t*(40+c*110))%820-50}  // gelembung melayang
+    else if(kind===4){const n=i%5,age=(t*.8+n*.37)%1.6,an=i*2.4,r=back(Math.min(1,age))*(110+c*170); // kembang api
+      if(age>1.3)continue;x=110+rnd(n,7)*500+Math.cos(an)*r;y=160+rnd(n,8)*900+Math.sin(an)*r+age*age*90}
+    else{const r=60+b*560,an=a*6.283+t*(.4+c);x=360+Math.cos(an)*r;y=640+Math.sin(an)*r*1.4} // pusaran
+    g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=.75;g.fillStyle=g.strokeStyle=col;g.lineWidth=4;g.beginPath();
+    if(kind===0)g.fillRect(-sz/2,-sz/4,sz,sz/2*Math.abs(Math.sin(t*4+i))+3);
+    else if(kind===1){const h=new Path2D(ICONS.like);g.scale(sz/14,sz/14);g.translate(-12,-12);g.fill(h)}
+    else if(kind===2||kind===4){for(let k=0;k<10;k++){const r=k%2?sz*.25:sz*.7,an=k*.628;g.lineTo(Math.cos(an)*r,Math.sin(an)*r)}g.fill()}
+    else if(kind===3){g.arc(0,0,sz*.7,0,7);g.stroke()}
+    else{g.moveTo(-sz/2,-sz/2);g.lineTo(sz/2,0);g.lineTo(-sz/2,sz/2);g.fill()}
+    g.restore();
+  }
+}
+function paint(i,t){
+  const s=scenes[i];sceneNo=i;element=0;
+  g.fillStyle=s.bg;g.fillRect(0,0,720,1280);
+  backdrop((i+Math.floor(rnd(1)*5))%5,t,s.deco);particles((i+Math.floor(rnd(2)*6))%6,t,s.bg);
+  g.save();g.translate(0,Math.sin(t*1.8)*7);g.fillStyle=s.fg;s.draw(Math.min(t,s.dur));g.restore();
+  g.save();g.fillStyle=s.fg;g.globalAlpha=.9;g.textAlign='right';fit(HANDLE,680,1245,30);g.restore();
+}
+// Transisi antar adegan: 5 ragam
+function reveal(kind,p){
+  g.beginPath();
+  if(kind===0)g.arc(rnd(sceneNo,9)*720,rnd(sceneNo,10)*1280,p*1500,0,7);
+  else if(kind===1)for(let k=0;k<8;k++)g.rect(0,k*160,720*Math.min(1,Math.max(0,p*1.6-k*.08)),161);
+  else if(kind===2){const w=p*2100;g.moveTo(0,0);g.lineTo(w,0);g.lineTo(w-700,1280);g.lineTo(0,1280)}
+  else if(kind===3)for(let k=0;k<60;k++){const d=Math.min(1,Math.max(0,p*2-rnd(k,11)));g.rect(k%6*120+60-d*61,Math.floor(k/6)*128+64-d*65,d*122,d*130)}
+  else for(let k=0;k<20;k++){const an=k*Math.PI/10+p,r=(k%2?.6:1)*p*1500;g.lineTo(360+Math.cos(an)*r,640+Math.sin(an)*r)}
+  g.clip();
+}
+
+function build(y){
+  const d={};for(const k in data)d[k]=data[k].filter(x=>x.d.getFullYear()===y);
+  const w=d.watch.map(x=>x.d).sort((a,b)=>a-b),hide=$('hideq').checked,list=[];
+  const add=(bg,fg,deco,dur,text,draw)=>list.push({bg,fg,deco,dur,text,draw});
+  const stat=(bg,fg,deco,head,n,unit,foot)=>add(bg,fg,deco,4,`${head} ${nf(n)} ${unit}. ${foot}`,t=>{
+    rise(t,0,()=>fit(head,60,330,52));
+    rise(t,.25,()=>fit(nf(n*ease(t/1.8)),60,560,210));
+    rise(t,.5,()=>fit(unit,60,660,80));
+    rise(t,1.2,()=>fit(foot,60,790,32,600,500))});
+  add(C.gold,C.ink,C.rose,3,`${isDemo?'Data contoh. ':''}Wrapped ${y}`,t=>{
+    rise(t,0,()=>fit(isDemo?'Data contoh':'Ini dia',60,430,48));
+    rise(t,.3,()=>fit(y,54,660,260));
+    rise(t,.6,()=>fit('versi TikTok-mu.',60,770,64));
+    rise(t,1,()=>fit(HANDLE,60,880,56))});
+  let sec=0,persona=null,days=[];
+  if(w.length){
+    for(let i=1;i<w.length;i++){const gap=(w[i]-w[i-1])/1000;if(gap<=300)sec+=gap}
+    const hours=Array(24).fill(0);w.forEach(t=>hours[t.getHours()]++);
+    const peak=hours.indexOf(Math.max(...hours));days=rank(w.map(t=>t.toDateString()));
+    const month=rank(w.map(t=>t.getMonth()))[0][0],fmt=t=>t.toLocaleDateString('id-ID',{day:'numeric',month:'long'});
+    const night=hours.slice(0,5).reduce((a,b)=>a+b,0)/w.length;
+    stat(C.violet,C.paper,C.rose,'Kamu menonton',w.length,'video',`Data ${fmt(w[0])} sampai ${fmt(w[w.length-1])}`);
+    stat(C.mint,C.ink,C.gold,'Perkiraan waktu nonton',sec/3600,'jam','Perkiraan dari jarak antarvideo');
+    add(C.ink,C.paper,'#2a1f4a',5,`Jam favoritmu pukul ${peak}`,t=>{
+      rise(t,0,()=>fit('Jam favoritmu',60,240,52));
+      rise(t,.2,()=>fit(String(peak).padStart(2,'0')+'.00',60,420,170));
+      hours.forEach((n,i)=>{const h=Math.max(6,n/hours[peak]*420*ease((t-.4-i*.04)/.7));box(60+i*25,940-h,18,h,8,i===peak?C.gold:C.violet)});
+      font(28,500);g.fillStyle=C.paper;['00','06','12','18'].forEach((s,i)=>g.fillText(s,60+i*150,990));
+      rise(t,1.5,()=>fit(`Bulan teraktif: ${MONTHS[month]}`,60,1090,40))});
+    stat(C.rose,C.ink,C.gold,`Rekor: ${fmt(new Date(days[0][0]))}`,days[0][1],'video','Ditonton dalam satu hari');
+    persona=night>.2?['Burung Hantu FYP','Sering nonton lewat tengah malam']:d.like.length/w.length>.15?['Si Murah Like','Jempolmu rajin sekali']:w.length/days.length>200?['Maraton Scroller','Sekali buka, susah berhenti']:['Penonton Santai','Scroll secukupnya, lalu lanjut hidup'];
+  }
+  // Riwayat: maksimal 8 contoh per jenis, urut waktu
+  const hist=[];
+  for(const k in d){const a=[...d[k]].sort((a,b)=>a.d-b.d),n=Math.min(8,a.length);for(let i=0;i<n;i++)hist.push({k,...a[Math.floor(i*a.length/n)]})}
+  hist.sort((a,b)=>a.d-b.d);
+  if(hist.length){const dur=Math.max(6,hist.length*.3);add(C.ink,C.paper,'#2a1f4a',dur,'Cuplikan riwayat aktivitasmu',t=>{
+    const off=Math.max(0,hist.length*140-880)*Math.min(1,Math.max(0,(t-1)/(dur-2)));
+    g.save();g.beginPath();g.rect(0,260,720,940);g.clip();
+    hist.forEach((h,i)=>{const yy=280+i*140-off;if(yy<120||yy>1220)return;const p=ease((t-i*.1)/.5);if(!p)return;
+      g.save();g.translate((1-p)*720,0);box(48,yy,624,120,24,C.paper);box(68,yy+22,76,76,20,COLOR[h.k]);icon(h.k,86,yy+40,40,C.ink);
+      g.fillStyle=C.ink;fit(h.k==='search'&&h.term&&!hide?`Cari: ${h.term}`:LABEL[h.k],168,yy+56,34,480);
+      fit(h.d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),168,yy+95,26,480,500);g.restore()});
+    g.restore();g.fillStyle=C.paper;fit('Riwayatmu',60,210,72)})}
+  const counts=[['like','like',d.like.length],['fav','disimpan',d.fav.length],['share','dibagikan',d.share.length],['comment','komentar',d.comment.length]];
+  add(C.paper,C.ink,C.mint,4.5,counts.map(c=>`${c[2]} ${c[1]}`).join(', '),t=>{
+    rise(t,0,()=>fit('Jejakmu',60,250,80));
+    counts.forEach(([k,label,n],i)=>rise(t,.25+i*.2,()=>{const yy=330+i*185;box(60,yy,600,160,30,COLOR[k]);icon(k,95,yy+50,60,C.ink);g.fillStyle=C.ink;fit(nf(n*ease(t/2)),195,yy+85,76,440);fit(label,195,yy+132,32,440,500)}))});
+  const terms=hide?[]:rank(d.search.map(x=>x.term.trim().toLowerCase()).filter(Boolean)).slice(0,5);
+  if(terms.length)add(C.mint,C.ink,C.violet,4.5,'Paling sering kamu cari: '+terms.map(x=>x[0]).join(', '),t=>{
+    rise(t,0,()=>fit('Paling sering dicari',60,250,58));
+    terms.forEach(([k,n],i)=>rise(t,.3+i*.25,()=>{const yy=360+i*140;fit(i+1,60,yy+45,70);fit(k,150,yy+32,46,500);fit(nf(n)+' kali',150,yy+78,28,500,500)}))});
+  if(persona)add(C.violet,C.paper,C.ink,4.5,`Tipe kamu: ${persona[0]}`,t=>{
+    rise(t,0,()=>fit('Tipe kamu tahun ini',60,420,46));
+    persona[0].split(' ').forEach((s,i)=>rise(t,.5+i*.3,()=>fit(s,60,570+i*125,128)));
+    rise(t,1.5,()=>fit(persona[1],60,860,34,600,500))});
+  add(C.gold,C.ink,C.rose,5,`Rangkuman ${y}`,t=>{
+    rise(t,0,()=>fit(`Rangkuman ${y}${isDemo?' (contoh)':''}`,60,250,58));
+    const rows=[['Video ditonton',nf(w.length)],['Perkiraan jam',nf(sec/3600)],['Like',nf(d.like.length)],['Pencarian',nf(d.search.length)]];
+    if(persona)rows.push(['Tipe',persona[0]]);
+    rows.forEach(([a,b],i)=>rise(t,.2+i*.15,()=>{const yy=330+i*150;box(60,yy,600,130,24,C.paper);g.fillStyle=C.ink;fit(a,90,yy+45,28,540,500);fit(b,90,yy+103,54,540)}))});
+  let at=0;for(const s of list){s.start=at;at+=s.dur}
+  scenes=list;total=at;current=-1;
+}
+function draw(){
+  let i=scenes.findIndex(s=>now<s.start+s.dur);if(i<0)i=scenes.length-1;
+  const s=scenes[i],t=matchMedia('(prefers-reduced-motion:reduce)').matches&&!recorder?20:now-s.start;
+  if(i>0&&t<.7){paint(i-1,scenes[i-1].dur);g.save();sceneNo=i;reveal(Math.floor(rnd(i,12)*5),ease(t/.7));paint(i,t);g.restore()}
+  else paint(i,t);
+  scenes.forEach((c,n)=>{const x=30+n*(660/scenes.length),wd=660/scenes.length-6;g.globalAlpha=.3;box(x,30,wd,8,4,s.fg);g.globalAlpha=1;
+    const p=Math.min(1,Math.max(0,(now-c.start)/c.dur));if(p)box(x,30,Math.max(8,wd*p),8,4,s.fg)});
+  if(current!==i){current=i;cv.setAttribute('aria-label',s.text)}
+}
+function setPlaying(v){playing=v;$('play').innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="'+(v?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5l11 7-11 7z')+'"/></svg>'}
+function loop(ts){
+  if(playing)now=Math.min(total,now+Math.min(.1,(ts-last)/1000));last=ts;draw();
+  if(playing&&now>=total){setPlaying(false);if(recorder)setTimeout(stopRec,400)}
+  raf=requestAnimationFrame(loop);
+}
+function seek(i){i=Math.max(0,Math.min(scenes.length-1,i));now=scenes[i].start+(playing?0:scenes[i].dur-.01)}
+const idx=()=>{const i=scenes.findIndex(s=>now<s.start+s.dur);return i<0?scenes.length-1:i};
+function restart(){build(year);now=0;setPlaying(true)}
+function openStory(){
+  seed=1+Math.random()*1000;
+  const years=[...new Set(Object.values(data).flat().map(x=>x.d.getFullYear()))].sort((a,b)=>b-a);
+  $('year').innerHTML=years.map(y=>`<option>${y}</option>`).join('');year=years[0];
+  $('home').classList.add('hide');$('story').classList.remove('hide');$('note').textContent='';
+  restart();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
+}
+
+let recorder=null,audio=null,chunks=[],blob=null,cancelled=false;
+function music(ac,out,len){ // musik latar buatan sendiri
+  const master=ac.createGain();master.gain.value=.5;master.connect(out);master.connect(ac.destination);
+  const note=(f,at,d,v,type)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;
+    a.gain.setValueAtTime(v,at);a.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(a);a.connect(master);o.start(at);o.stop(at+d)};
+  const chords=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]],t0=ac.currentTime+.05;
+  for(let i=0;i*.25<len;i++){const at=t0+i*.25,ch=chords[Math.floor(i/8)%4];
+    note(ch[i%3]*2,at,.22,.18,'triangle');if(i%8===0)note(ch[0]/2,at,1.8,.35,'sine');if(i%2===0)note(110,at,.12,.4,'sine')}
+}
+function endRecUI(){recorder=null;audio&&audio.close();audio=null;$('recText').textContent='Rekam jadi video';
+  ['prev','next','play','year','close','hideq','shuffle'].forEach(i=>$(i).disabled=false)}
+function stopRec(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
+$('rec').onclick=()=>{
+  if(recorder){cancelled=true;stopRec();return}
+  if(!window.MediaRecorder||!cv.captureStream){$('note').textContent='Browser ini belum bisa merekam. Coba Chrome atau Safari terbaru.';return}
+  try{
+    restart();draw();
+    const stream=cv.captureStream(30);
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){audio=new AC();audio.resume();const out=audio.createMediaStreamDestination();music(audio,out,total);stream.addTrack(out.stream.getAudioTracks()[0])}
+    const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6});chunks=[];cancelled=false;
+    recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    recorder.onstop=()=>{const mime=recorder.mimeType||type;stream.getTracks().forEach(t=>t.stop());endRecUI();
+      if(cancelled){$('note').textContent='Rekaman dibatalkan.';return}
+      blob=new Blob(chunks,{type:mime});$('vid').src=URL.createObjectURL(blob);$('resNote').textContent='';$('result').classList.remove('hide')};
+    recorder.start(500);
+    ['prev','next','play','year','close','hideq','shuffle'].forEach(i=>$(i).disabled=true);
+    $('recText').textContent='Batalkan rekaman';$('note').textContent=`Merekam sekitar ${Math.ceil(total)} detik. Biarkan layar tetap terbuka.`;
+  }catch(e){endRecUI();$('note').textContent='Perekaman gagal di perangkat ini.'}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&recorder){cancelled=true;stopRec()}});
+
+const downloads=window.claude?.use?window.claude.use('downloads'):Promise.resolve(null);
+$('save').onclick=async()=>{
+  const ext=blob.type.includes('mp4')?'mp4':'webm',note=$('resNote');
+  try{const d=await downloads;if(!d){note.textContent='Unduhan tidak tersedia di tampilan ini. Buka lewat claude.ai dengan akun pemiliknya.';return}
+    await d.save({filename:`wrapped-${year}.${ext}`,data:blob});note.textContent=ext==='mp4'?'Video tersimpan.':'Tersimpan sebagai WebM karena browser ini belum bisa merekam MP4.';
+  }catch(e){note.textContent=e.code==='declined'?'Unduhan dibatalkan.':'Gagal mengunduh. Coba buka di browser.'}
+};
+$('back').onclick=()=>{$('vid').pause();$('result').classList.add('hide');$('note').textContent=''};
+$('play').onclick=()=>{if(!playing&&now>=total)now=0;setPlaying(!playing)};
+$('prev').onclick=()=>seek(idx()-1);$('next').onclick=()=>seek(idx()+1);
+cv.onclick=e=>{if(recorder)return;const r=cv.getBoundingClientRect();seek(idx()+(e.clientX-r.left<r.width/3?-1:1))};
+$('year').onchange=e=>{year=+e.target.value;restart()};
+$('hideq').onchange=restart;
+$('shuffle').onclick=()=>{seed=1+Math.random()*1000;restart()};
+$('close').onclick=()=>{cancelAnimationFrame(raf);$('story').classList.add('hide');$('home').classList.remove('hide')};
+addEventListener('keydown',e=>{if(recorder||$('story').classList.contains('hide'))return;if(e.key==='ArrowRight')seek(idx()+1);if(e.key==='ArrowLeft')seek(idx()-1)});
+['copy','cut','contextmenu','selectstart','dragstart','gesturestart','dblclick'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+</script>
+</body>
+</html>
